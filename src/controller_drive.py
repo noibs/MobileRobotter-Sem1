@@ -91,16 +91,16 @@ while True:
         break
     elif move_forward():
         update_display(35, adc1.read_u16())
-        robot.drive_while(unless_estopped(move_forward), speed_cm_s=35, start_speed_cm_s=20,acceleration_cm_s2=20, deceleration_cm_s2=60, check_every=2)
+        robot.drive_while(unless_estopped(move_forward), speed_cm_s=35, start_speed_cm_s=20,acceleration_cm_s2=20, deceleration_cm_s2=200, check_every=2)
     elif move_forward_fast():
         update_display(70, adc1.read_u16())
-        robot.drive_while(unless_estopped(move_forward_fast), speed_cm_s=70, start_speed_cm_s=20,acceleration_cm_s2=20, deceleration_cm_s2=60, check_every=2)
+        robot.drive_while(unless_estopped(move_forward_fast), speed_cm_s=70, start_speed_cm_s=20,acceleration_cm_s2=20, deceleration_cm_s2=200, check_every=2)
     elif move_backward():
         update_display(35, adc1.read_u16())
-        robot.drive_while(unless_estopped(move_backward), direction="backward", speed_cm_s=35, start_speed_cm_s=5, acceleration_cm_s2=15,deceleration_cm_s2=60, check_every=5)
+        robot.drive_while(unless_estopped(move_backward), direction="backward", speed_cm_s=35, start_speed_cm_s=5, acceleration_cm_s2=15,deceleration_cm_s2=200, check_every=5)
     elif move_backward_fast():
         update_display(70, adc1.read_u16())
-        robot.drive_while(unless_estopped(move_backward_fast), direction="backward", speed_cm_s=70, start_speed_cm_s=20,acceleration_cm_s2=20, deceleration_cm_s2=60, check_every=2)
+        robot.drive_while(unless_estopped(move_backward_fast), direction="backward", speed_cm_s=70, start_speed_cm_s=20,acceleration_cm_s2=20, deceleration_cm_s2=200, check_every=2)
     elif turn_right():
         update_display(20, adc2.read_u16())
         robot.turn_while(unless_estopped(turn_right), "right", speed_cm_s=20, start_speed_cm_s=20, deceleration_cm_s2=60, check_every=2)
