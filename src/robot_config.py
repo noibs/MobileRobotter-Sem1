@@ -4,8 +4,8 @@ from robot import Robot
 from stepper_motor import StepperMotor
 
 # --- Size of this robot -------------------------------------------------------
-WHEEL_DIAMETER_CM = 8.7
-WHEELBASE_CM = 23.3
+WHEEL_DIAMETER_CM = 12.5
+WHEELBASE_CM = 20
 
 # --- Speed and acceleration ---------------------------------------------------
 # A stepper can start at this speed without a ramp
@@ -16,20 +16,20 @@ DEFAULT_SPEED_CM_S = 15
 ACCELERATION_CM_S2 = 30
 # How fast one wheel may change speed (two-core moves). Must be above ACCELERATION_CM_S2,
 # because steering comes on top of the robot speeding up
-WHEEL_ACCELERATION_CM_S2 = 50
+WHEEL_ACCELERATION_CM_S2 = 150 # var 50
 
 # --- Motor current (PWM, 0-1) -------------------------------------------------
 # Lowest PWM, and highest PWM allowed
-MIN_PWM_PCT = 0.15
+MIN_PWM_PCT = 0.05
 MAX_PWM_PCT = 0.3
 # Two-core moves: a wheel reaches MAX_PWM_PCT at this speed. Between START_SPEED_CM_S and this it rises evenly
 FULL_PWM_SPEED_CM_S = 50
 
 # --- Line following, tuned for this robot -------------------------------------
 # P: the further the line is from the middle, the harder we turn back to it.
-KP = 1
+KP = 3
 # D works against the error changing, so the robot eases onto the line.
-KD = 0
+KD = 1
 
 # D is measured over this distance. Why not every reading: in 1 ms the robot only moves ~0.03 cm, so the
 # real change in error is smaller than the sensor noise. Over 1 cm the real change is clearly bigger.
