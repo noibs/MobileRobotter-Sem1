@@ -1,7 +1,7 @@
 import time, sys
 from machine import ADC, Pin
 
-from robot_config import robot
+from robot_config_racer import robot
 
 adc = ADC(28)
 
@@ -9,11 +9,11 @@ led = Pin(16, Pin.OUT)
 
 led.on()
 
-TURN_AT = 2500     # ms before the turn starts
+TURN_AT = 2500  # ms before the turn starts
 TOTAL_DEG = 180
-STEP_DEG = 1       # take a reading every 5 degrees
+STEP_DEG = 1  # take a reading every 5 degrees
 
-sys.stdin.readline()          # wait for "start" from the PC
+sys.stdin.readline()  # wait for "start" from the PC
 start = time.ticks_ms()
 
 # Wait until it's time to turn (nothing is logged here)

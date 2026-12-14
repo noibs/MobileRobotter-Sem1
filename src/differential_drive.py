@@ -57,6 +57,7 @@ class DifferentialDrive:
         max_pwm_pct=0.3,
         wheel_acceleration_cm_s2=50,
         full_pwm_speed_cm_s=50,
+        max_wheel_speed_cm_s=None,
     ):
         # Geometry is in cm and calculated once here instead of in every method
         self.left_motor = left
@@ -90,6 +91,13 @@ class DifferentialDrive:
         self.wheel_acceleration_cm_s2 = wheel_acceleration_cm_s2
         self._min_delay_us = max(left.min_delay_us, right.min_delay_us)
         self.max_speed_cm_s = self.distance_per_step * 1_000_000 / self._min_delay_us
+        # Fastest one wheel may turn in the two-core moves. Why separate from max_speed_cm_s: that is the
+        # fastest the code can step, but the motors lose steps long before that. None = no extra limit
+        if max_wheel_speed_cm_s is None:
+            max_wheel_speed_cm_s = self.max_speed_cm_s
+        if not 0 < max_wheel_speed_cm_s <= self.max_speed_cm_s:
+            raise ValueError("max_wheel_speed_cm_s must be between 0 and %d." % self.max_speed_cm_s)
+        self.max_wheel_speed_cm_s = max_wheel_speed_cm_s
         # Base speed right now. Kept between moves, so a move with end_speed_cm_s > 0 hands its speed to the next
         self.current_speed_cm_s = 0
         self.max_late_us = 0  # jitter of the last move: the latest any step came
@@ -538,7 +546,7 @@ class DifferentialDrive:
         try:
             half_step_cm = self.distance_per_step / 2
             wheel_acceleration = self.wheel_acceleration_cm_s2
-            max_speed = self.max_speed_cm_s
+            max_wheel_speed = self.max_wheel_speed_cm_s
             # The base speed brakes down to start speed at most, from there the steppers can stop at once
             end_cm_s = max(end_speed_cm_s, self.start_speed_cm_s)
             base = self.current_speed_cm_s
@@ -582,14 +590,28 @@ class DifferentialDrive:
                 base = _approach(base, target, acceleration_cm_s2 * dt)
                 self.current_speed_cm_s = base  # core 0 only reads this after core 1 is done
 
-                # 3. Each wheel towards factor * base speed. Why a separate wheel limit: steering changes
+                # 3. What each wheel should do: factor * base speed
+                left_target = base * left_factor
+                right_target = base * right_factor
+                # If the fastest wheel is over the limit, scale BOTH wheels down by the same amount.
+                # Why both and not just cut the fast wheel: the curve the robot drives depends on the
+                # ratio between the wheels. Cutting only the fast wheel makes the turn wider (it can't
+                # take the sharp curve), scaling both keeps the exact same curve, just driven slower.
+                # At top speed this means the outer wheel stays at the limit and the inner wheel slows down
+                fastest = max(abs(left_target), abs(right_target))
+                if fastest > max_wheel_speed:
+                    scale = max_wheel_speed / fastest
+                    left_target *= scale
+                    right_target *= scale
+
+                # 4. Each wheel towards its target. Why a separate wheel limit: steering changes
                 # one wheel's speed on top of the base ramp, and a sudden steering jump (line lost, a
                 # crossing) must not jerk a stepper into losing steps
                 max_change = wheel_acceleration * dt
-                left = _approach(left, min(max(base * left_factor, -max_speed), max_speed), max_change)
-                right = _approach(right, min(max(base * right_factor, -max_speed), max_speed), max_change)
+                left = _approach(left, left_target, max_change)
+                right = _approach(right, right_target, max_change)
 
-                # 4. Hand the wheel speeds to core 0
+                # 5. Hand the wheel speeds to core 0
                 self._write_wheel(left, LEFT_DELAY, LEFT_PWM)
                 self._write_wheel(right, RIGHT_DELAY, RIGHT_PWM)
         except Exception as e:

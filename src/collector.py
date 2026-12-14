@@ -20,7 +20,9 @@ class SG90:
     def set_angle(self, angle):
         """Move directly to angle at full servo speed."""
         angle = max(0, min(self.MAX_ANGLE, angle))
-        pulse_ms = self.MIN_PULSE_MS + angle / self.MAX_ANGLE * (self.MAX_PULSE_MS - self.MIN_PULSE_MS)
+        pulse_ms = self.MIN_PULSE_MS + angle / self.MAX_ANGLE * (
+            self.MAX_PULSE_MS - self.MIN_PULSE_MS
+        )
         self.pwm.duty_ns(int(pulse_ms * 1_000_000))
         self.current_angle = angle
 
@@ -41,7 +43,9 @@ class SG90:
         steps = max(1, int(distance / speed_deg_per_sec / self.PERIOD_S))
         for i in range(1, steps + 1):
             s = i / steps
-            s = s * s * (3 - 2 * s)  # smooth start and stop, so the package is not jerked off the magnet
+            s = (
+                s * s * (3 - 2 * s)
+            )  # smooth start and stop, so the package is not jerked off the magnet
             self.set_angle(start_angle + (target_angle - start_angle) * s)
             time.sleep(self.PERIOD_S)
 
@@ -53,14 +57,14 @@ class SG90:
 class Collector:
     MAGNET_PICKUP_ANGLE = 0
     MAGNET_RETRACT_ANGLE = 170
-    PUSHER_MIN_ANGLE = 0
-    PUSHER_MAX_ANGLE = 100
+    PUSHER_MIN_ANGLE = 50
+    PUSHER_MAX_ANGLE = 150
 
     MAGNET_SPEED = 240
-    PUSHER_SPEED = 45
+    PUSHER_SPEED = 65
 
     MAGNET_PWM_FREQ = 20_000
-    MAGNET_PULL_S = 0.3  # full power until the package has jumped up to the poles
+    MAGNET_PULL_S = 1  # full power until the package has jumped up to the poles
     MAGNET_HOLD = 0.4  # duty while carrying: 16 % of the full power (P ~ I^2) keeps the coils cool
     MAGNET_MAX_ON_MS = 3000  # the timer turns the magnet off even if the program stops
 
@@ -71,7 +75,9 @@ class Collector:
         self.magnet.duty_u16(0)
         self.magnet_timer = Timer()
 
-        self.magnet_servo = SG90(magnet_servo_pin, initial_angle=self.MAGNET_RETRACT_ANGLE)
+        self.magnet_servo = SG90(
+            magnet_servo_pin, initial_angle=self.MAGNET_RETRACT_ANGLE
+        )
         # The pusher rests back, so the stack stands on the floor while the magazine fills
         self.pusher_servo = SG90(pusher_servo_pin, initial_angle=self.PUSHER_MIN_ANGLE)
 
@@ -79,7 +85,11 @@ class Collector:
         """Magnet power from 0 to 1."""
         self.magnet.duty_u16(int(level * 65535))
         if level > 0:
-            self.magnet_timer.init(mode=Timer.ONE_SHOT, period=self.MAGNET_MAX_ON_MS, callback=self._magnet_timeout)
+            self.magnet_timer.init(
+                mode=Timer.ONE_SHOT,
+                period=self.MAGNET_MAX_ON_MS,
+                callback=self._magnet_timeout,
+            )
         else:
             self.magnet_timer.deinit()
 
@@ -108,9 +118,9 @@ class Collector:
 
     def deliver_package(self):
         """Push the bottom package out slowly, then pull back so the stack drops down."""
-        self.pusher_servo.move_to(self.PUSHER_MAX_ANGLE, self.PUSHER_SPEED)
+        self.pusher_servo.move_to(self.PUSHER_MIN_ANGLE, self.PUSHER_SPEED)
         time.sleep(1.0)
-        self.pusher_servo.move_to(self.PUSHER_MIN_ANGLE, self.PUSHER_SPEED * 3.5)
+        self.pusher_servo.move_to(self.PUSHER_MAX_ANGLE, self.PUSHER_SPEED)
         time.sleep(1.0)
 
     def deinit(self):
