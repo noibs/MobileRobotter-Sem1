@@ -57,7 +57,7 @@ class DifferentialDrive:
         max_pwm_pct=0.3,
         wheel_acceleration_cm_s2=50,
         full_pwm_speed_cm_s=50,
-        max_wheel_speed_cm_s=None,
+        max_wheel_speed_cm_s=100,
     ):
         # Geometry is in cm and calculated once here instead of in every method
         self.left_motor = left

@@ -49,7 +49,7 @@ right = StepperMotor([4, 5, 6, 7], pwm_pct=0.2, frequency=18_000, mode="full")
 
 # positions = where mux channel 0-7 sits: negative = left, positive = right.
 sensor = LineSensor(
-    select_pins=(18, 19, 22), com_pin=26, positions=(7, 5, 3, 1, -1, -3, -5, -7)
+    select_pins=(8, 9, 10), com_pin=26, positions=(7, 5, 3, 1, -1, -3, -5, -7)
 )
 
 # Robot = DifferentialDrive + line sensor. Everything after noise_floor goes on to DifferentialDrive
@@ -75,4 +75,4 @@ robot = Robot(
     max_wheel_speed_cm_s=MAX_WHEEL_SPEED_CM_S,
 )
 
-collector = Collector(magnet_pin=13, magnet_servo_pin=8, pusher_servo_pin=9)
+collector = Collector(magnet_pin=13, magnet_servo_pin=15, pusher_servo_pin=14)
