@@ -7,6 +7,7 @@ from stepper_motor import StepperMotor
 WHEEL_DIAMETER_CM = 12.5
 WHEELBASE_CM = 20
 
+
 # --- Speed and acceleration ---------------------------------------------------
 # A stepper can start at this speed without a ramp
 START_SPEED_CM_S = 4
@@ -16,7 +17,11 @@ DEFAULT_SPEED_CM_S = 15
 ACCELERATION_CM_S2 = 30
 # How fast one wheel may change speed (two-core moves). Must be above ACCELERATION_CM_S2,
 # because steering comes on top of the robot speeding up
-WHEEL_ACCELERATION_CM_S2 = 150 # var 50
+WHEEL_ACCELERATION_CM_S2 = 200
+
+# Fastest one wheel may turn while steering. MEASURE: the speed where the motors start losing steps.
+# Why: at top speed the outer wheel can't speed up, so both wheels are scaled down to keep the curve
+MAX_WHEEL_SPEED_CM_S = 100
 
 # --- Motor current (PWM, 0-1) -------------------------------------------------
 # Lowest PWM, and highest PWM allowed
@@ -45,7 +50,7 @@ right = StepperMotor([4, 5, 6, 7], pwm_pct=0.2, frequency=18_000, mode="full")
 
 # positions = where mux channel 0-7 sits: negative = left, positive = right.
 sensor = LineSensor(
-    select_pins=(8, 9, 10), com_pin=26, positions=(7, 5, 3, 1, -1, -3, -5, -7)
+    select_pins=(18, 19, 22), com_pin=26, positions=(7, 5, 3, 1, -1, -3, -5, -7)
 )
 
 # Robot = DifferentialDrive + line sensor. Everything after noise_floor goes on to DifferentialDrive
@@ -68,6 +73,7 @@ robot = Robot(
     min_pwm_pct=MIN_PWM_PCT,
     max_pwm_pct=MAX_PWM_PCT,
     full_pwm_speed_cm_s=FULL_PWM_SPEED_CM_S,
+    max_wheel_speed_cm_s=MAX_WHEEL_SPEED_CM_S,
 )
 
-collector = Collector(magnet_pin=13, magnet_servo_pin=15, pusher_servo_pin=14)
+collector = Collector(magnet_pin=13, magnet_servo_pin=8, pusher_servo_pin=9)

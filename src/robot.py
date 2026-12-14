@@ -46,7 +46,10 @@ class Robot(DifferentialDrive):
         if error is None:
             # Why: without the line there is no error to steer by. Driving straight would lose it for good,
             # so steer as hard as possible to the side it disappeared on (that's where a sharp curve went)
-            error = self.last_side
+            # TEST: turned off to see if this is what spins the robot right in the S-curve.
+            # Now it drives straight while the line is lost. Put the line below back to turn it on again
+            # error = self.last_side
+            error = 0.0
             # Why no D: the jump to +-1 isn't the robot moving, it would give D a big false kick
             self.d_start_error = None
             self.derivative = 0.0
@@ -72,4 +75,4 @@ class Robot(DifferentialDrive):
         correction = self.kp * error + self.kd * self.derivative
         # Why +/-: the wheel on the line's side slows down and the other speeds up, so the robot turns
         # towards the line while the middle keeps the base speed
-        return 1 + correction, 1 - correction
+        return 1+ correction, 1 - correction

@@ -36,7 +36,7 @@ class StepperMotor:
 
     def set_step_mode(self, mode, microsteps=None):
         on = 65535  # sequences built on full scale, scaled later
-        onHalf= int(65535 * math.sqrt(0.5))
+        onHalf = int(65535 * math.sqrt(0.5))
 
         # Select full, half, or generated microstepping.
         if mode == "full":
