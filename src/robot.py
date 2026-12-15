@@ -18,12 +18,17 @@ class Robot(DifferentialDrive):
         self.noise_floor = noise_floor
         self._reset_line_memory()
 
-    def follow_line(self, speed_cm_s, distance_cm=None, end_speed_cm_s=0, until=None, acceleration_cm_s2=None):
+    def follow_line(self, speed_cm_s, distance_cm=None, end_speed_cm_s=0, until=None, acceleration_cm_s2=None, kp=None, kd=None):
         # Follow the line. distance_cm=None: forever, until until() returns True (or Ctrl-C).
         # end_speed_cm_s > 0: why: so two moves can be chained without stopping, e.g. fast on the
         # straight and slow the last part to the delivery point:
         #     robot.follow_line(100, 150, end_speed_cm_s=20)
         #     robot.follow_line(20, 30)
+        if kp is not None:
+            self.kp = kp
+        if kd is not None:
+            self.kd = kd
+                
         if self.sensor.min_value is None:
             raise ValueError("Line sensor is not calibrated, run calibrate.py.")
         # Why reset: what we remember from the last follow belongs to another place on the track
@@ -48,8 +53,8 @@ class Robot(DifferentialDrive):
             # so steer as hard as possible to the side it disappeared on (that's where a sharp curve went)
             # TEST: turned off to see if this is what spins the robot right in the S-curve.
             # Now it drives straight while the line is lost. Put the line below back to turn it on again
-            # error = self.last_side
-            error = 0.0
+            error = self.last_side
+            #error = 0.0
             # Why no D: the jump to +-1 isn't the robot moving, it would give D a big false kick
             self.d_start_error = None
             self.derivative = 0.0

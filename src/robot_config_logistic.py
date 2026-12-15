@@ -4,20 +4,20 @@ from robot import Robot
 from stepper_motor import StepperMotor
 
 # --- Size of this robot -------------------------------------------------------
-WHEEL_DIAMETER_CM = 12.5
-WHEELBASE_CM = 20
+WHEEL_DIAMETER_CM = 8.7
+WHEELBASE_CM = 23.3
 
 
 # --- Speed and acceleration ---------------------------------------------------
 # A stepper can start at this speed without a ramp
-START_SPEED_CM_S = 4
+START_SPEED_CM_S = 10
 # Used by the old moves (drive_cm, turn ...) when they are not given a speed
-DEFAULT_SPEED_CM_S = 15
+DEFAULT_SPEED_CM_S = 20
 # How fast the whole robot speeds up and brakes, when a move is not given its own
 ACCELERATION_CM_S2 = 30
 # How fast one wheel may change speed (two-core moves). Must be above ACCELERATION_CM_S2,
 # because steering comes on top of the robot speeding up
-WHEEL_ACCELERATION_CM_S2 = 200
+WHEEL_ACCELERATION_CM_S2 = 500
 
 # Fastest one wheel may turn while steering. MEASURE: the speed where the motors start losing steps.
 # Why: at top speed the outer wheel can't speed up, so both wheels are scaled down to keep the curve
@@ -32,9 +32,9 @@ FULL_PWM_SPEED_CM_S = 50
 
 # --- Line following, tuned for this robot -------------------------------------
 # P: the further the line is from the middle, the harder we turn back to it.
-KP = 3
+KP = 0.5
 # D works against the error changing, so the robot eases onto the line.
-KD = 1
+KD = 0
 
 # D is measured over this distance. Why not every reading: in 1 ms the robot only moves ~0.03 cm, so the
 # real change in error is smaller than the sensor noise. Over 1 cm the real change is clearly bigger.
@@ -50,7 +50,7 @@ right = StepperMotor([4, 5, 6, 7], pwm_pct=0.2, frequency=18_000, mode="full")
 
 # positions = where mux channel 0-7 sits: negative = left, positive = right.
 sensor = LineSensor(
-    select_pins=(8, 9, 10), com_pin=26, positions=(7, 5, 3, 1, -1, -3, -5, -7)
+    select_pins=(12, 14, 15), com_pin=26, positions=(7, 5, 3, 1, -1, -3, -5, -7)
 )
 
 # Robot = DifferentialDrive + line sensor. Everything after noise_floor goes on to DifferentialDrive
@@ -76,4 +76,4 @@ robot = Robot(
     max_wheel_speed_cm_s=MAX_WHEEL_SPEED_CM_S,
 )
 
-collector = Collector(magnet_pin=13, magnet_servo_pin=15, pusher_servo_pin=14)
+collector = Collector(magnet_pin=13, magnet_servo_pin=8, pusher_servo_pin=9)

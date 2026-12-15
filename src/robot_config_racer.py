@@ -9,31 +9,31 @@ WHEELBASE_CM = 16.8
 
 # --- Speed and acceleration ---------------------------------------------------
 # A stepper can start at this speed without a ramp
-START_SPEED_CM_S = 20
+START_SPEED_CM_S = 40
 # Used by the old moves (drive_cm, turn ...) when they are not given a speed
 DEFAULT_SPEED_CM_S = 100
 # How fast the whole robot speeds up and brakes, when a move is not given its own
-ACCELERATION_CM_S2 = 30
+ACCELERATION_CM_S2 = 50
 # How fast one wheel may change speed (two-core moves). Must be above ACCELERATION_CM_S2,
 # because steering comes on top of the robot speeding up
-WHEEL_ACCELERATION_CM_S2 = 300
+WHEEL_ACCELERATION_CM_S2 = 1500
 
 # Fastest one wheel may turn while steering. MEASURE: the speed where the motors start losing steps.
 # Why: at top speed the outer wheel can't speed up, so both wheels are scaled down to keep the curve
-MAX_WHEEL_SPEED_CM_S = 100
+MAX_WHEEL_SPEED_CM_S = 200
 
 # --- Motor current (PWM, 0-1) -------------------------------------------------
 # Lowest PWM, and highest PWM allowed
 MIN_PWM_PCT = 0.2
-MAX_PWM_PCT = 0.3
+MAX_PWM_PCT = 0.5
 # Two-core moves: a wheel reaches MAX_PWM_PCT at this speed. Between START_SPEED_CM_S and this it rises evenly
-FULL_PWM_SPEED_CM_S = 50
+FULL_PWM_SPEED_CM_S = 60
 
 # --- Line following, tuned for this robot -------------------------------------
 # P: the further the line is from the middle, the harder we turn back to it.
-KP = 1.5
+KP = 0.8
 # D works against the error changing, so the robot eases onto the line.
-KD = 3
+KD = 1
 
 # D is measured over this distance. Why not every reading: in 1 ms the robot only moves ~0.03 cm, so the
 # real change in error is smaller than the sensor noise. Over 1 cm the real change is clearly bigger.
@@ -49,7 +49,7 @@ right = StepperMotor([4, 5, 6, 7], pwm_pct=0.2, frequency=18_000, mode="full")
 
 # positions = where mux channel 0-7 sits: negative = left, positive = right.
 sensor = LineSensor(
-    select_pins=(8, 9, 10), com_pin=26, positions=(7, 5, 3, 1, -1, -3, -5, -7)
+    select_pins=(8, 9, 10), com_pin=26, positions=(-7, -5, -3, -1, 1, 3, 5, 7)
 )
 
 # Robot = DifferentialDrive + line sensor. Everything after noise_floor goes on to DifferentialDrive
