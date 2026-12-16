@@ -4,9 +4,9 @@ NUM_PACKAGES = 5
 
 # Same order as a real run: fill the magazine, then empty it
 try:
-    for i in range(NUM_PACKAGES):
+    '''for i in range(NUM_PACKAGES):
         print(f"Package {i + 1}/{NUM_PACKAGES}: picking up...")
-        collector.pickup_package()
+        collector.pickup_package()'''
 
     for i in range(NUM_PACKAGES):
         print(f"Package {i + 1}/{NUM_PACKAGES}: delivering...")

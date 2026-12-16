@@ -1,4 +1,4 @@
-from robot_config_racer import robot
+from robot_config_logistic import robot
 
 # Start slow and raise the speed step by step (20 -> 40 -> 60 -> 80 -> 100) to find what the motors can do
 robot.follow_line(20, 700)

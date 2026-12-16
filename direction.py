@@ -25,9 +25,9 @@ def get_direction(previous_node, current_node, next_node):
     # dot product < 0 => u-turn (180 degrees)
     dot_product = dx1 * dx2 + dy1 * dy2
 
-    if cross_product > 0:
+    if cross_product < 0:
         return "left"
-    elif cross_product < 0:
+    elif cross_product > 0:
         return "right"
     elif dot_product > 0:
         return "straight"

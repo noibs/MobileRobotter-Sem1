@@ -1,6 +1,6 @@
 from time import sleep_ms
 
-from robot_config_racer import sensor
+from robot_config_logistic import sensor
 
 # Prints the line position and how many sensors see the line. Move the line from left to right
 # under the robot: it should go from -1.0 to 1.0.

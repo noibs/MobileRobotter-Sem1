@@ -34,7 +34,8 @@ def build_route(start, dropoffs, destination=None):
 
 
 def print_route(start, dropoffs, destination=None):
-    stops = [start, *dropoffs]
+    stops = [start]
+    stops.extend(dropoffs)
     if destination is not None:
         stops.append(destination)
 
@@ -49,9 +50,11 @@ def print_route(start, dropoffs, destination=None):
         print(f"{' -> '.join(path)} (distance: {distances[leg_end]})")
 
 
-white_dropoffs = [
-    "WD1", "WD2", "WD3", "WD4", "WD5"
-]
+def main():
+    white_dropoffs = ["WD1", "WD2", "WD3", "WD4", "WD5"]
+    route = nearest_neighbor("P1", white_dropoffs)
+    print_route("P1", route, "P2")
 
-route = nearest_neighbor("P1", white_dropoffs)
-print_route("P1", route, "P2")
+
+if __name__ == "__main__":
+    main()
