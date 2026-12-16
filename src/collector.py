@@ -55,10 +55,13 @@ class SG90:
 
 
 class Collector:
-    MAGNET_PICKUP_ANGLE = 0
-    MAGNET_RETRACT_ANGLE = 170
-    PUSHER_MIN_ANGLE = 50
-    PUSHER_MAX_ANGLE = 150
+    MAGNET_PICKUP_ANGLE = -20
+    MAGNET_RETRACT_ANGLE = 120
+    PUSHER_MIN_ANGLE = -20
+    PUSHER_MAX_ANGLE = 95
+    LIFTER_MAX_ANGLE = 180
+    LIFTER_MIN_ANGLE = 0
+    
 
     MAGNET_SPEED = 240
     PUSHER_SPEED = 65
@@ -68,7 +71,7 @@ class Collector:
     MAGNET_HOLD = 0.4  # duty while carrying: 16 % of the full power (P ~ I^2) keeps the coils cool
     MAGNET_MAX_ON_MS = 3000  # the timer turns the magnet off even if the program stops
 
-    def __init__(self, magnet_pin, magnet_servo_pin, pusher_servo_pin):
+    def __init__(self, magnet_pin, magnet_servo_pin, pusher_servo_pin, lifter_servo_pin):
         self.magnet_pin = magnet_pin
         self.magnet = PWM(Pin(magnet_pin))
         self.magnet.freq(self.MAGNET_PWM_FREQ)
@@ -79,7 +82,8 @@ class Collector:
             magnet_servo_pin, initial_angle=self.MAGNET_RETRACT_ANGLE
         )
         # The pusher rests back, so the stack stands on the floor while the magazine fills
-        self.pusher_servo = SG90(pusher_servo_pin, initial_angle=self.PUSHER_MIN_ANGLE)
+        self.pusher_servo = SG90(pusher_servo_pin, initial_angle=self.PUSHER_MAX_ANGLE)
+        self.lifter_servo = SG90(lifter_servo_pin, initial_angle=self.LIFTER_MAX_ANGLE)
 
     def set_magnet(self, level):
         """Magnet power from 0 to 1."""
@@ -96,6 +100,12 @@ class Collector:
     def _magnet_timeout(self, _timer):
         self.magnet.duty_u16(0)
 
+    def lift_robot(self):
+        self.lifter_servo.move_to(self.LIFTER_MIN_ANGLE)
+
+    def lower_robot(self):
+        self.lifter_servo.move_to(self.LIFTER_MAX_ANGLE)
+        
     def reset(self):
         """Magnet off and both servos back to their rest angles, where they hold."""
         self.set_magnet(0)

@@ -1,4 +1,4 @@
-# from collector import Collector
+from collector import Collector
 from line_sensor import LineSensor
 from robot import Robot
 from stepper_motor import StepperMotor
@@ -14,10 +14,10 @@ START_SPEED_CM_S = 4
 # Used by the old moves (drive_cm, turn ...) when they are not given a speed
 DEFAULT_SPEED_CM_S = 15
 # How fast the whole robot speeds up and brakes, when a move is not given its own
-ACCELERATION_CM_S2 = 30
+ACCELERATION_CM_S2 = 80
 # How fast one wheel may change speed (two-core moves). Must be above ACCELERATION_CM_S2,
 # because steering comes on top of the robot speeding up
-WHEEL_ACCELERATION_CM_S2 = 200
+WHEEL_ACCELERATION_CM_S2 = 500
 
 # Fastest one wheel may turn while steering. MEASURE: the speed where the motors start losing steps.
 # Why: at top speed the outer wheel can't speed up, so both wheels are scaled down to keep the curve
@@ -32,9 +32,9 @@ FULL_PWM_SPEED_CM_S = 50
 
 # --- Line following, tuned for this robot -------------------------------------
 # P: the further the line is from the middle, the harder we turn back to it.
-KP = 0.5
+KP = 1
 # D works against the error changing, so the robot eases onto the line.
-KD = 0.2
+KD = 0.3
 
 # D is measured over this distance. Why not every reading: in 1 ms the robot only moves ~0.03 cm, so the
 # real change in error is smaller than the sensor noise. Over 1 cm the real change is clearly bigger.
@@ -48,7 +48,7 @@ NOISE_FLOOR = 100
 left = StepperMotor([0, 1, 2, 3], pwm_pct=0.2, frequency=18_000, mode="full")
 right = StepperMotor([4, 5, 6, 7], pwm_pct=0.2, frequency=18_000, mode="full")
 
-# positions = where mux channel 0-7 sits: negative = left, positive = right.
+#positions = where mux channel 0-7 sits: negative = left, positive = right.
 sensor = LineSensor(
     select_pins=(12, 14, 15), com_pin=26, positions=(-7, -5, -3, -1, 1, 3, 5, 7)
 )
@@ -76,4 +76,4 @@ robot = Robot(
     max_wheel_speed_cm_s=MAX_WHEEL_SPEED_CM_S,
 )
 
-# collector = Collector(magnet_pin=13, magnet_servo_pin=9, pusher_servo_pin=8)
+collector = Collector(magnet_pin=13, magnet_servo_pin=9, pusher_servo_pin=8, lifter_servo_pin=10)

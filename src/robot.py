@@ -22,6 +22,10 @@ class Robot(DifferentialDrive):
         self.kd = kd
         self.d_distance_cm = d_distance_cm
         self.noise_floor = noise_floor
+        # Sensors used for steering. Why only the middle four: at a junction the side lines would
+        # pull the robot off course. None = all eight, used in the roundabout where the curve is
+        # too tight for the middle four alone
+        self.steer_channels = (2, 3, 4, 5)
         self._reset_line_memory()
 
     def follow_line(self, speed_cm_s, distance_cm=None, end_speed_cm_s=0, until=None, acceleration_cm_s2=None):
@@ -48,16 +52,12 @@ class Robot(DifferentialDrive):
         # move() calls this on core 1 about every 1 ms. It returns how much of the base speed each
         # wheel gets. Why factors and not cm/s: the robot then drives the same curve at every speed
         error = self.sensor.read_position(
-            self.noise_floor, channels=(2, 3, 4, 5)
-        )  # -1.0 to 1.0, None = no middle sensor sees the line
+            self.noise_floor, channels=self.steer_channels
+        )  # -1.0 to 1.0, None = no steering sensor sees the line
 
         if error is None:
             # Why: without the line there is no error to steer by. Driving straight would lose it for good,
-            # so steer as hard as possible to the side it disappeared on (that's where a sharp curve went)
-            # TEST: turned off to see if this is what spins the robot right in the S-curve.
-            # Now it drives straight while the line is lost. Put the line below back to turn it on again
-            # error = self.last_side
-            error = 0.0
+            error = self.last_side
             # Why no D: the jump to +-1 isn't the robot moving, it would give D a big false kick
             self.d_start_error = None
             self.derivative = 0.0
