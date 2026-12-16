@@ -1,4 +1,14 @@
+import math
+
 from differential_drive import DifferentialDrive
+
+TURN_SPEED_CM_S = 20
+# sensor_turn(): a line counts as coming in when it is this far out on the side it enters from
+# (0 = middle, 1 = outermost sensor). Why not the moment any sensor sees it: the line we turn away
+# from is still under the sensor when the turn starts, but it leaves on the OTHER side
+TURN_ARM = 0.5
+# sensor_turn(): the turn stops when the line is this close to the middle
+TURN_CENTER = 0.05
 
 
 class Robot(DifferentialDrive):
@@ -35,6 +45,56 @@ class Robot(DifferentialDrive):
         self._reset_line_memory()
         # Why self.steer_along_line without (): we hand move() the function itself, and move() calls it
         self.move(self.steer_along_line, speed_cm_s, distance_cm, end_speed_cm_s, until, acceleration_cm_s2)
+
+    def sensor_turn(self, direction, skip_lines=0):
+        # Turn on the spot to "left" or "right" until the next line is under the middle of the sensor.
+        if direction not in ("left", "right"):
+            raise ValueError("Direction must be 'left' or 'right'.")
+        if self.sensor.min_value is None:
+            raise ValueError("Line sensor is not calibrated, run calibrate.py.")
+        self.turn_side = -1 if direction == "left" else 1
+        self.turn_lines_left = skip_lines + 1  # lines still to reach, we stop on the last one
+        self.turn_coming = False  # True while a new line comes in towards the middle
+        self.turn_found = None  # None = still turning, then True or False
+        self.move(self._turn_steer, TURN_SPEED_CM_S, until=self._turn_finished)
+        return self.turn_found
+
+    def _turn_steer(self):
+        # move() calls this on core 1 every loop. It returns the wheel factors and notes when we are done
+        if self.turn_found is not None:
+            return 0, 0  # done: stand still while move() finishes
+        # If no line found after 360 degrees it missed the line.
+        if math.degrees(self.driven_cm() / (self.wheelbase_cm / 2)) > 360:
+            self.turn_found = False  # a whole circle and no line
+            return 0, 0
+
+        # How far the line is from the middle, on the side a new line comes in from: 1 = outermost
+        # sensor, 0 = middle. A left turn swings the sensor left, so lines come in on the left (negative)
+        error = self.sensor.read_position(self.noise_floor)
+        to_go = None if error is None else error * self.turn_side
+        if to_go is not None:
+            if not self.turn_coming and to_go > TURN_ARM:
+                self.turn_coming = True  # a new line (the old one leaves on the other side)
+            elif self.turn_coming and to_go <= TURN_CENTER:
+                self.turn_coming = False
+                self.turn_lines_left -= 1
+                if self.turn_lines_left == 0:
+                    self.turn_found = True
+                    return 0, 0
+
+        # Full speed while searching. When the line we stop on comes in, slow down evenly to start
+        # speed at the middle, so the steppers can stop at once instead of shooting past the line
+        factor = 1.0
+        if self.turn_coming and self.turn_lines_left == 1:
+            slowest = self.start_speed_cm_s / TURN_SPEED_CM_S
+            closeness = 0 if to_go is None else min(max(to_go, 0), 1)  # line briefly lost: go slow
+            factor = slowest + (1 - slowest) * closeness
+        # Left turn: left wheel backward, right wheel forward. Right turn: the other way round
+        return self.turn_side * factor, -self.turn_side * factor
+
+    def _turn_finished(self):
+        # until() for move()
+        return self.turn_found is not None
 
     def _reset_line_memory(self):
         # What steer_along_line() must remember from one call to the next
