@@ -58,12 +58,9 @@ DROPOFF_BACK_CM = 8
 # sweeps over the junction's other lines and stops on the wrong one. The robot backs out to the
 # junction instead and turns there. WD3 is only 17 cm long
 BACK_OUT_STOPS = ("WD3",)
-# Bends (2 lines) that are too sharp to take at full speed: the robot slows down to
-# APPROACH_SPEED_CM_S at the bend. I12 is a 90 degree corner in map.py
+# Bends (2 lines) too sharp to follow the line around: the robot treats them as a "turn" node,
+# stops on the corner and turns on the spot. I12 is a 90 degree corner in map.py
 SHARP_BENDS = ("I12",)
-# How far past a sharp bend the robot keeps approach speed before it speeds up again.
-# The axle is 14 cm behind the sensor, so the robot is through the corner a bit after that
-SHARP_BEND_EXIT_CM = 20
 
 
 def make_junction_detector(sensor, noise_floor=100, channels=OUTER_CHANNELS, threshold=JUNCTION_THRESHOLD):
@@ -125,6 +122,10 @@ def node_type(previous, current, next_node):
     #   "bend": 2 lines, nothing to see. Goes by the map distance and doesn't stop
     if next_node is None or len(graph[current]) == 1:
         return "stop"
+    if current in SHARP_BENDS:
+        # Too sharp to follow the line around: the corner looks like a T to the detector,
+        # so stop on it and turn on the spot, like at a junction
+        return "turn"
     if len(graph[current]) == 2:
         return "bend"
     # Driving around the ring is straight on: get_direction sees the circle's bend as a turn
@@ -159,15 +160,6 @@ def follow_edge(robot, start, destination, kind, sensor_cm, speed_cm_s=SPEED_CM_
     # the axle, so after turning on a junction it is already 14 cm into the new edge
     to_node_cm = graph[start][destination] - sensor_cm  # how far the robot drives until the sensor is on destination
 
-    if start in SHARP_BENDS:
-        # The sensor is on the corner, but the robot hasn't turned yet. Why slow here too: the robot
-        # arrives slowly, but would speed up again in the middle of the corner. All eight sensors,
-        # because the line swings far out to the side in a 90 degree corner
-        robot.steer_channels = None
-        slow_cm = min(SHARP_BEND_EXIT_CM, to_node_cm - 1)
-        robot.follow_line(APPROACH_SPEED_CM_S, distance_cm=slow_cm, end_speed_cm_s=APPROACH_SPEED_CM_S)
-        to_node_cm -= slow_cm
-
     robot.steer_channels = (2, 3, 4, 5)
     if is_curved(start, destination):
         # Too tight to hold with the middle four sensors at full speed: steer with all eight, slower
@@ -185,10 +177,9 @@ def follow_edge(robot, start, destination, kind, sensor_cm, speed_cm_s=SPEED_CM_
 
     if kind == "bend":
         # Nothing to see at a bend, so drive the map distance and go on without stopping.
-        # A sharp bend ends slowly, so the robot takes the corner at approach speed
-        end_speed = APPROACH_SPEED_CM_S if destination in SHARP_BENDS else speed_cm_s
+        # (Sharp bends are "turn" nodes, see node_type)
         if to_node_cm > 1:
-            robot.follow_line(speed_cm_s, distance_cm=to_node_cm, end_speed_cm_s=end_speed)
+            robot.follow_line(speed_cm_s, distance_cm=to_node_cm, end_speed_cm_s=speed_cm_s)
         return
 
     # Driving into the ring: the last part of the road (the detector window) at curve speed too.
@@ -393,24 +384,12 @@ def follow_route(robot, route, collector=None, speed_cm_s=SPEED_CM_S, sensor_cm=
                 "Route contains a non-adjacent edge: %s -> %s." % (start, destination)
             )
 
-    # What the robot believed it drove, printed when it stops (also on an error or Ctrl-C).
-    # Why not print as it drives: printing between two moves at speed makes the steppers stutter
-    driven = []
-    try:
-        follow_route_edges(robot, route, collector, speed_cm_s, sensor_cm, driven)
-    finally:
-        robot.stop()
-        print("Driven:", " | ".join(driven))
-
-
-def follow_route_edges(robot, route, collector, speed_cm_s, sensor_cm, driven):
     index = 0
     while index < len(route) - 1:
         start = route[index]
         destination = route[index + 1]
         next_node = route[index + 2] if index + 2 < len(route) else None
         kind = node_type(start, destination, next_node)
-        driven.append("%s->%s %s" % (start, destination, kind))
         follow_edge(robot, start, destination, kind, sensor_cm, speed_cm_s)
         sensor_cm = sensor_after_node_cm(kind, destination, collector)
 
@@ -434,12 +413,11 @@ def follow_route_edges(robot, route, collector, speed_cm_s, sensor_cm, driven):
             turn_for_route(robot, start, destination, next_node, kind)
         index += 1
 
+    robot.stop()
+
 
 def main():
     from robot_config_logistic import robot, collector
-
-    # Shows which main.py the Pico runs. If this line is missing, the Pico has an old copy
-    print("main.py with ring speed: speed %d, curve %d, ring exit %d cm" % (SPEED_CM_S, CURVE_SPEED_CM_S, RING_EXIT_CM))
 
     robot.drive(SPEED_CM_S, START_DRIVE_CM, end_speed_cm_s=SPEED_CM_S)
     route = build_mission()
