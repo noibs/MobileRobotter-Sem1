@@ -25,8 +25,8 @@ MAX_WHEEL_SPEED_CM_S = 90
 
 # --- Motor current (PWM, 0-1) -------------------------------------------------
 # Lowest PWM, and highest PWM allowed
-MIN_PWM_PCT = 0.05
-MAX_PWM_PCT = 0.3
+MIN_PWM_PCT = 0.2
+MAX_PWM_PCT = 0.4
 # Two-core moves: a wheel reaches MAX_PWM_PCT at this speed. Between START_SPEED_CM_S and this it rises evenly
 FULL_PWM_SPEED_CM_S = 50
 

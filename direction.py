@@ -1,4 +1,12 @@
+import math
+
 from map import coordinates
+
+# A turn smaller than this counts as straight on. Why: the coordinates are measured by hand, so a
+# straight road is almost never exactly straight (I12 -> I11 -> I10 bends 0.3 degrees). Without a
+# tolerance that tiny bend counts as a turn, and the robot turns 90 degrees onto the wrong road.
+# The smallest real turn in map.py is about 30 degrees (I11 -> I18 -> I19)
+STRAIGHT_TOLERANCE_DEG = 10
 
 def get_direction(previous_node, current_node, next_node):
 
@@ -24,6 +32,13 @@ def get_direction(previous_node, current_node, next_node):
     # dot product > 0 => straight,
     # dot product < 0 => u-turn (180 degrees)
     dot_product = dx1 * dx2 + dy1 * dy2
+
+    # The turn angle, -180 to 180 degrees: atan2 of cross (sine part) and dot (cosine part)
+    angle = math.degrees(math.atan2(cross_product, dot_product))
+    if abs(angle) < STRAIGHT_TOLERANCE_DEG:
+        return "straight"
+    if abs(angle) > 180 - STRAIGHT_TOLERANCE_DEG:
+        return "u-turn"
 
     if cross_product < 0:
         return "left"

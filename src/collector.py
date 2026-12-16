@@ -64,7 +64,7 @@ class Collector:
     
 
     MAGNET_SPEED = 240
-    PUSHER_SPEED = 65
+    PUSHER_SPEED = 100
 
     MAGNET_PWM_FREQ = 20_000
     MAGNET_PULL_S = 1  # full power until the package has jumped up to the poles
@@ -129,9 +129,8 @@ class Collector:
     def deliver_package(self):
         """Push the bottom package out slowly, then pull back so the stack drops down."""
         self.pusher_servo.move_to(self.PUSHER_MIN_ANGLE, self.PUSHER_SPEED)
-        time.sleep(1.0)
+        time.sleep(0.1)
         self.pusher_servo.move_to(self.PUSHER_MAX_ANGLE, self.PUSHER_SPEED)
-        time.sleep(1.0)
 
     def deinit(self):
         """Turn off the magnet and release the servos."""
