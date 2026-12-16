@@ -8,8 +8,8 @@ START_NODE = "P1"
 DROP_OFFS = ["WD1", "WD2", "WD3", "WD4", "WD5"]
 DESTINATION = "P2"
 
-OUTER_CHANNELS = (0, 1, 6, 7)
-JUNCTION_THRESHOLD = 2
+OUTER_CHANNELS = (0, 7)
+JUNCTION_THRESHOLD = 1
 JUNCTION_FRAMES = 3
 JUNCTION_CLEAR_FRAMES = 3
 EDGE_DISTANCE_MULTIPLIER = 1.5
@@ -90,9 +90,9 @@ def turn_for_route(robot, previous, current, next_node, speed_cm_s=TURN_SPEED_CM
     if direction == "straight" or (not is_branch and direction != "u-turn"):
         return
     if direction == "u-turn":
-        robot.turn_in_place(180, "left", speed_cm_s=speed_cm_s)
+        robot.sensor_turn(direction)
     else:
-        robot.drive(speed_cm_s=speed_cm_s, distance_cm=14)  # drive a bit forward to make the turn easier
+        robot.drive(speed_cm_s=speed_cm_s, distance_cm=14, end_speed_cm=speed_cm_s)  # drive a bit forward to make the turn easier
         robot.sensor_turn(direction)
 
 
