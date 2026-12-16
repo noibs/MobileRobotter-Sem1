@@ -508,9 +508,15 @@ class DifferentialDrive:
         shared = self._shared
         for i in range(SHARED_SIZE):
             shared[i] = 0
-        left_factor, right_factor = steer()
-        left = self.current_speed_cm_s * left_factor
-        right = self.current_speed_cm_s * right_factor
+        if self._wheel_cm_s is None:
+            left_factor, right_factor = steer()
+            left = self.current_speed_cm_s * left_factor
+            right = self.current_speed_cm_s * right_factor
+        else:
+            # Chained move: carry on from the wheel speeds the last move ended with.
+            # Why: base speed * this move's steering (maybe another KP) would make the wheels jump at once,
+            # with no ramp and no max_wheel_speed_cm_s, and a stepper at speed loses steps on a jump
+            left, right = self._wheel_cm_s
         self._write_wheel(left, LEFT_DELAY, LEFT_PWM)
         self._write_wheel(right, RIGHT_DELAY, RIGHT_PWM)
         shared[RUNNING] = 1
@@ -614,9 +620,18 @@ class DifferentialDrive:
                 # 5. Hand the wheel speeds to core 0
                 self._write_wheel(left, LEFT_DELAY, LEFT_PWM)
                 self._write_wheel(right, RIGHT_DELAY, RIGHT_PWM)
+
+            # The move is done. If the next move continues at speed, clean up memory now, while core 0 is
+            # still stepping at the last wheel speeds (the robot drives ~1 cm on with frozen steering).
+            # Why: between two moves core 0 does not step. If Python's garbage collector ran then (it runs
+            # whenever memory fills up), the motors would miss ~10 ms of steps at speed and lose sync
+            if end_speed_cm_s > 0 and shared[RUNNING]:
+                gc.collect()
         except Exception as e:
             self._core1_error = e  # written before CORE1_DONE, so core 0 sees it when it sees DONE
         finally:
+            # Where the wheels are now, so a chained move continues from here (stop() clears it)
+            self._wheel_cm_s = (left, right)
             # Whatever happens, core 0 must be told to stop stepping
             shared[RUNNING] = 0
             shared[CORE1_DONE] = 1
@@ -675,10 +690,13 @@ class DifferentialDrive:
                     if delay == left_prev and late > shared[MAX_LATE_US]:
                         shared[MAX_LATE_US] = late
                     left_prev = delay
-                    if late > delay:
-                        last_left = now  # more than a whole step late: don't catch up with a burst of steps
+                    if late > delay // 4:
+                        # More than a quarter step late: start the rhythm again from now.
+                        # Why not catch up: the next step would then come right after this one, and two
+                        # steps that close together can make a loaded stepper at speed lose sync
+                        last_left = now
                     else:
-                        last_left = ticks_add(last_left, delay)  # keep the rhythm: a late step doesn't delay the next
+                        last_left = ticks_add(last_left, delay)  # only a little late: keep the rhythm
 
             delay = shared[RIGHT_DELAY]
             if delay == 0:
@@ -696,8 +714,8 @@ class DifferentialDrive:
                     if delay == right_prev and late > shared[MAX_LATE_US]:
                         shared[MAX_LATE_US] = late
                     right_prev = delay
-                    if late > delay:
-                        last_right = now
+                    if late > delay // 4:
+                        last_right = now  # same rule as the left wheel
                     else:
                         last_right = ticks_add(last_right, delay)
 
@@ -712,3 +730,4 @@ class DifferentialDrive:
         self.left_motor.stop()
         self.right_motor.stop()
         self.current_speed_cm_s = 0
+        self._wheel_cm_s = None  # standing still: the next move starts from start speed

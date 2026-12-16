@@ -2,6 +2,11 @@ from collector import Collector
 from line_sensor import LineSensor
 from robot import Robot
 from stepper_motor import StepperMotor
+import machine, time
+# Core voltage 1.10 V -> 1.15 V (required for 200 MHz), then clock 125 -> 200 MHz
+machine.mem32[0x40064000] = (machine.mem32[0x40064000] & ~0xF0) | (0b1100 << 4)
+time.sleep_ms(10)
+machine.freq(200_000_000)
 
 # --- Size of this robot -------------------------------------------------------
 WHEEL_DIAMETER_CM = 12.7
@@ -16,16 +21,16 @@ DEFAULT_SPEED_CM_S = 100
 ACCELERATION_CM_S2 = 50
 # How fast one wheel may change speed (two-core moves). Must be above ACCELERATION_CM_S2,
 # because steering comes on top of the robot speeding up
-WHEEL_ACCELERATION_CM_S2 = 1500
+WHEEL_ACCELERATION_CM_S2 = 400
 
 # Fastest one wheel may turn while steering. MEASURE: the speed where the motors start losing steps.
 # Why: at top speed the outer wheel can't speed up, so both wheels are scaled down to keep the curve
-MAX_WHEEL_SPEED_CM_S = 200
+MAX_WHEEL_SPEED_CM_S = 150
 
 # --- Motor current (PWM, 0-1) -------------------------------------------------
 # Lowest PWM, and highest PWM allowed
 MIN_PWM_PCT = 0.2
-MAX_PWM_PCT = 0.5
+MAX_PWM_PCT = 0.7
 # Two-core moves: a wheel reaches MAX_PWM_PCT at this speed. Between START_SPEED_CM_S and this it rises evenly
 FULL_PWM_SPEED_CM_S = 60
 
@@ -33,7 +38,7 @@ FULL_PWM_SPEED_CM_S = 60
 # P: the further the line is from the middle, the harder we turn back to it.
 KP = 0.8
 # D works against the error changing, so the robot eases onto the line.
-KD = 1
+KD = 0.3
 
 # D is measured over this distance. Why not every reading: in 1 ms the robot only moves ~0.03 cm, so the
 # real change in error is smaller than the sensor noise. Over 1 cm the real change is clearly bigger.

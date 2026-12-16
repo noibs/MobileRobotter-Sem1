@@ -28,7 +28,8 @@ class Robot(DifferentialDrive):
         self.noise_floor = noise_floor
         self._reset_line_memory()
 
-    def follow_line(self, speed_cm_s, distance_cm=None, end_speed_cm_s=0, until=None, acceleration_cm_s2=None, kp=None, kd=None):
+    def follow_line(self, speed_cm_s, distance_cm=None, end_speed_cm_s=0, until=None, acceleration_cm_s2=None, kp=None,
+                    kd=None):
         # Follow the line. distance_cm=None: forever, until until() returns True (or Ctrl-C).
         # end_speed_cm_s > 0: why: so two moves can be chained without stopping, e.g. fast on the
         # straight and slow the last part to the delivery point:
@@ -38,11 +39,15 @@ class Robot(DifferentialDrive):
             self.kp = kp
         if kd is not None:
             self.kd = kd
-                
+
         if self.sensor.min_value is None:
             raise ValueError("Line sensor is not calibrated, run calibrate.py.")
-        # Why reset: what we remember from the last follow belongs to another place on the track
-        self._reset_line_memory()
+        # Why only from standstill: a chained move (the last one ended with end_speed_cm_s > 0) is still on
+        # the same line, so forgetting it would steer blind at the start of every part of the lap
+        if self.current_speed_cm_s == 0:
+            self._reset_line_memory()
+        else:
+            self.d_start_error = None  # D is measured over the new move's distance, so start a new measurement
         # Why self.steer_along_line without (): we hand move() the function itself, and move() calls it
         self.move(self.steer_along_line, speed_cm_s, distance_cm, end_speed_cm_s, until, acceleration_cm_s2)
 
@@ -98,7 +103,7 @@ class Robot(DifferentialDrive):
 
     def _reset_line_memory(self):
         # What steer_along_line() must remember from one call to the next
-        self.last_side = 1.0  # side the line was last seen on: 1 = right, -1 = left
+        self.last_error = 0.0  # error when the line was last seen, steered by while no sensor sees it
         self.d_start_error = None  # error where the current D measurement started, None = start a new one
         self.d_start_cm = 0.0  # distance driven where the current D measurement started
         self.derivative = 0.0  # last measured change in error per cm
@@ -109,18 +114,16 @@ class Robot(DifferentialDrive):
         error = self.sensor.read_position(self.noise_floor)  # -1.0 to 1.0, None = no sensor sees the line
 
         if error is None:
-            # Why: without the line there is no error to steer by. Driving straight would lose it for good,
-            # so steer as hard as possible to the side it disappeared on (that's where a sharp curve went)
-            # TEST: turned off to see if this is what spins the robot right in the S-curve.
-            # Now it drives straight while the line is lost. Put the line below back to turn it on again
-            error = self.last_side
-            #error = 0.0
-            # Why no D: the jump to +-1 isn't the robot moving, it would give D a big false kick
+            # No sensor sees the line: keep steering the way we did when we last saw it.
+            # Why not as hard as possible to one side: on a straight (the gap at the start mark) the last
+            # error is near 0, so the robot drives on straight instead of turning off the line. In a sharp
+            # curve the line leaves at the edge sensor, so the last error is near +-1 and it keeps turning hard
+            error = self.last_error
+            # Why no D: the line isn't moving under the sensors, so there is no change to measure
             self.d_start_error = None
             self.derivative = 0.0
         else:
-            if error != 0:
-                self.last_side = 1.0 if error > 0 else -1.0
+            self.last_error = error
 
             # D = change in error / change in distance.
             # Why per cm and not per second: at double speed the error changes twice as fast for the
@@ -140,4 +143,4 @@ class Robot(DifferentialDrive):
         correction = self.kp * error + self.kd * self.derivative
         # Why +/-: the wheel on the line's side slows down and the other speeds up, so the robot turns
         # towards the line while the middle keeps the base speed
-        return 1+ correction, 1 - correction
+        return 1 + correction, 1 - correction

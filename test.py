@@ -16,11 +16,13 @@ def at_start():
         start_seen_at_cm = robot.driven_cm()
     return robot.driven_cm() - start_seen_at_cm >= 2.5
 
-ACC = 250  # cm/s^2, base speed up/down. MEASURE: raise until the wheels slip or lose steps
+ACC = 150  # cm/s^2, base speed up/down. MEASURE: raise until the wheels slip or lose steps
 
+robot.follow_line(100, until=at_start, end_speed_cm_s=120)
 while True:
     # end_speed_cm_s = the next segment's speed: the robot brakes BEFORE the slow part
-    robot.follow_line(120, 400, end_speed_cm_s=150, acceleration_cm_s2=ACC, kp=1, kd=1)
-    robot.follow_line(150, 300, end_speed_cm_s=100, acceleration_cm_s2=ACC, kp=1, kd=1)
-    robot.follow_line(100, 130, end_speed_cm_s=120, acceleration_cm_s2=ACC, kp=1, kd=1)
-    robot.follow_line(120, until=at_start, end_speed_cm_s=120, acceleration_cm_s2=ACC, kp=1, kd=1)
+    robot.follow_line(120, 100, end_speed_cm_s=110, acceleration_cm_s2=ACC, kp=0.3, kd=0.3)
+    robot.follow_line(110, 345, end_speed_cm_s=150, acceleration_cm_s2=ACC, kp=0.6, kd=0.6)
+    robot.follow_line(150, 250, end_speed_cm_s=80, acceleration_cm_s2=ACC, kp=0.2, kd=0.6) # 0.2, 0.5
+    robot.follow_line(80, 400, end_speed_cm_s=100, acceleration_cm_s2=ACC, kp=0.6, kd=0)
+    robot.follow_line(100, until=at_start, end_speed_cm_s=120, acceleration_cm_s2=ACC, kp=0.3, kd=0.3)
