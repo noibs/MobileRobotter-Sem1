@@ -15,7 +15,7 @@ MAX_WHEEL_SPEED_CM_S = 150
 
 # Motor current (PWM, 0-1)
 MIN_PWM_PCT = 0.2
-MAX_PWM_PCT = 0.4
+MAX_PWM_PCT = 0.7
 # A wheel reaches MAX_PWM_PCT at this speed
 FULL_PWM_SPEED_CM_S = 60
 
