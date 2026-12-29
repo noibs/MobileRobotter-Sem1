@@ -9,7 +9,7 @@ them for our semester project in Robotics at the University of Southern Denmark 
 | The racer | The logistics robot |
 | :---: | :---: |
 | ![CAD model of the racer, which looks like a race car](docs/images/racer.png) | [![The logistics robot wrapped as a Christmas present, at a package dispenser](docs/images/logistics.png)](https://youtu.be/-EaR4R5J6GY) |
-| 21 laps in 5 minutes, fastest lap 12.7 s | 10 out of 10 packages delivered ([video](https://youtu.be/-EaR4R5J6GY)) |
+| 21 laps in 5 minutes, fastest lap 12.7 s ([video](https://youtube.com/shorts/9NoKLFq1xlI?feature=share)) | 10 out of 10 packages delivered ([video](https://youtu.be/-EaR4R5J6GY)) |
 
 ## The racer
 
