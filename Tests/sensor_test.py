@@ -1,6 +1,9 @@
+import sys
 from time import sleep_ms, ticks_diff, ticks_us
 
-from robot_config_logistic import sensor
+sys.path.insert(0, "src")
+
+from robot_config_racer import sensor
 
 # Prints how long one read of all sensors takes, and the raw values
 while True:

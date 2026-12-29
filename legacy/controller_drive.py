@@ -1,7 +1,12 @@
 import time, sys
 from machine import ADC, Pin
 
-from robot_config_racer import robot
+sys.path.insert(0, "src")
+
+from legacy.differential_drive import DifferentialDrive
+from robot_config_logistic import WHEEL_DIAMETER_CM, WHEELBASE_CM, left, right
+
+robot = DifferentialDrive(left, right, wheel_diameter_cm=WHEEL_DIAMETER_CM, wheelbase_cm=WHEELBASE_CM)
 
 adc1 = ADC(28)
 adc2 = ADC(27)

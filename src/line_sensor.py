@@ -40,9 +40,7 @@ class LineSensor:
 
     def read_position(self, noise_floor=100, channels=None):
         # Where the line is: -1.0 = far left, 0 = middle, 1.0 = far right, None if no sensor sees it.
-        # Also sets self.line_count = how many sensors see the line. Why: many at once = a crossing or T.
-        # Why not just a threshold (line / no line): the in-between values tell WHERE between two sensors
-        # the line is, so the position moves smoothly instead of jumping from sensor to sensor
+        # channels: the sensors to use, None = all
         values = self.read_raw()
         low = self.min_value
         span = self._span
@@ -53,15 +51,12 @@ class LineSensor:
         total = 0
         count = 0
         for i in channels:
-            # Scale to 0 = floor, 1000 = line. Why per sensor: each sensor reads floor and line differently,
-            # so raw values from two sensors can't be compared. Why ints: faster than floats in MicroPython
+            # Scale to 0 = floor, 1000 = line. As each sensor reads floor and line differently.
             value = (values[i] - low[i]) * 1000 // span[i]
             if value < noise_floor:
-                continue  # why: just above the floor is noise, not the line
+                continue  # just above the floor is noise, not the line
             if value > 1000:
                 value = 1000
-            # Weighted average of where the line is. Why the positions are 0 in the middle: the error
-            # is then 0 when the robot is centred on the line
             weighted += value * positions[i]
             total += value
             count += 1
@@ -72,14 +67,12 @@ class LineSensor:
         return weighted / (total * self._outermost)
 
     def calibrate(self, robot, distance_cm=15, speed_cm_s=6):
-        # Drives distance_cm forward and back over the line and keeps each sensor's lowest (floor) and
-        # highest (line) value. Why: every sensor reads differently, and read_position() needs each
-        # sensor's own floor and line value to scale them all to the same 0-1000
+        # Drives distance_cm forward and back over the line and keeps each sensor's lowest (floor) and highest (line) value.
         self._cal_min = [65535] * self.channels
         self._cal_max = [0] * self.channels
         self._cal_direction = 1.0
         robot.move(self._read_and_drive_straight, speed_cm_s, distance_cm)
-        self._cal_direction = -1.0  # why back again: so the robot ends where it started
+        self._cal_direction = -1.0
         robot.move(self._read_and_drive_straight, speed_cm_s, distance_cm)
         min_values, max_values = self._cal_min, self._cal_max
 
@@ -94,7 +87,6 @@ class LineSensor:
 
     def _read_and_drive_straight(self):
         # robot.move() calls this on core 1 about every 1 ms while calibrating.
-        # Why read here: we get values from every point the robot passes, not just where it stops
         values = self.read_raw()
         for i in range(self.channels):
             self._cal_min[i] = min(self._cal_min[i], values[i])

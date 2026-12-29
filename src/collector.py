@@ -18,7 +18,7 @@ class SG90:
             self.set_angle(initial_angle)
 
     def set_angle(self, angle):
-        """Move directly to angle at full servo speed."""
+        # Move directly to angle at full servo speed.
         angle = max(0, min(self.MAX_ANGLE, angle))
         pulse_ms = self.MIN_PULSE_MS + angle / self.MAX_ANGLE * (
             self.MAX_PULSE_MS - self.MIN_PULSE_MS
@@ -27,7 +27,7 @@ class SG90:
         self.current_angle = angle
 
     def move_to(self, target_angle, speed_deg_per_sec=None):
-        """Move to target_angle at an average speed in deg/s, easing in and out."""
+        # Move to target_angle at an average speed in deg/s, easing in and out.
         target_angle = max(0, min(self.MAX_ANGLE, target_angle))
 
         if not speed_deg_per_sec or self.current_angle is None:
@@ -50,7 +50,6 @@ class SG90:
             time.sleep(self.PERIOD_S)
 
     def deinit(self):
-        """Release PWM signal."""
         self.pwm.deinit()
 
 
@@ -59,16 +58,15 @@ class Collector:
     MAGNET_RETRACT_ANGLE = 120
     PUSHER_MIN_ANGLE = -20
     PUSHER_MAX_ANGLE = 95
-    LIFTER_MAX_ANGLE = 180
     LIFTER_MIN_ANGLE = 0
-    
+    LIFTER_MAX_ANGLE = 180
 
     MAGNET_SPEED = 240
     PUSHER_SPEED = 100
 
     MAGNET_PWM_FREQ = 20_000
-    MAGNET_PULL_S = 1  # full power until the package has jumped up to the poles
-    MAGNET_HOLD = 0.4  # duty while carrying: 16 % of the full power (P ~ I^2) keeps the coils cool
+    MAGNET_PULL_S = 1
+    MAGNET_HOLD = 0.4  # duty while carrying to keep them cold
     MAGNET_MAX_ON_MS = 3000  # the timer turns the magnet off even if the program stops
 
     def __init__(self, magnet_pin, magnet_servo_pin, pusher_servo_pin, lifter_servo_pin):
@@ -78,15 +76,13 @@ class Collector:
         self.magnet.duty_u16(0)
         self.magnet_timer = Timer()
 
-        self.magnet_servo = SG90(
-            magnet_servo_pin, initial_angle=self.MAGNET_RETRACT_ANGLE
-        )
+        self.magnet_servo = SG90(magnet_servo_pin, initial_angle=self.MAGNET_RETRACT_ANGLE)
         # The pusher rests back, so the stack stands on the floor while the magazine fills
         self.pusher_servo = SG90(pusher_servo_pin, initial_angle=self.PUSHER_MAX_ANGLE)
         self.lifter_servo = SG90(lifter_servo_pin, initial_angle=self.LIFTER_MAX_ANGLE)
 
     def set_magnet(self, level):
-        """Magnet power from 0 to 1."""
+        # Magnet power from 0 to 1.
         self.magnet.duty_u16(int(level * 65535))
         if level > 0:
             self.magnet_timer.init(
@@ -105,35 +101,33 @@ class Collector:
 
     def lower_robot(self):
         self.lifter_servo.move_to(self.LIFTER_MAX_ANGLE)
-        
+
     def reset(self):
-        """Magnet off and both servos back to their rest angles, where they hold."""
+        # Magnet off and both servos back to their rest angles, where they hold.
         self.set_magnet(0)
         self.magnet_servo.move_to(self.MAGNET_RETRACT_ANGLE, self.MAGNET_SPEED)
         self.pusher_servo.move_to(self.PUSHER_MIN_ANGLE, self.PUSHER_SPEED * 3.5)
 
     def pickup_package(self):
-        """Drive the magnet out, grab the package and bring it back over the magazine."""
+        # Drive the magnet out, grab the package and bring it back over the magazine.
         self.magnet_servo.move_to(self.MAGNET_PICKUP_ANGLE, self.MAGNET_SPEED)
         time.sleep(0.2)
         self.set_magnet(1)
         time.sleep(self.MAGNET_PULL_S)
         self.set_magnet(self.MAGNET_HOLD)
-
-        # The stripper pushes the package off the poles at the end of the stroke, so it can be released right away
         self.magnet_servo.move_to(self.MAGNET_RETRACT_ANGLE, self.MAGNET_SPEED)
         time.sleep(0.2)
         self.set_magnet(0)
         time.sleep(0.5)
 
     def deliver_package(self):
-        """Push the bottom package out slowly, then pull back so the stack drops down."""
+        # Push the bottom package out, then pull back so the stack drops down.
         self.pusher_servo.move_to(self.PUSHER_MIN_ANGLE, self.PUSHER_SPEED)
         time.sleep(0.1)
         self.pusher_servo.move_to(self.PUSHER_MAX_ANGLE, self.PUSHER_SPEED)
 
     def deinit(self):
-        """Turn off the magnet and release the servos."""
+        # Turn off the magnet and release the servos.
         self.set_magnet(0)
         self.magnet.deinit()
         Pin(self.magnet_pin, Pin.OUT, value=0)

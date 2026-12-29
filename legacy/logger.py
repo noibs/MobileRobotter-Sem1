@@ -5,10 +5,10 @@ import serial
 
 ser = serial.Serial('/dev/tty.usbmodem1101', 115200, timeout=1)
 
-# Stop whatever is running and soft-reboot, which re-runs main.py
-ser.write(b'\x03\x03')   # Ctrl-C twice: interrupt
+# Restart the Pico, which re-runs main.py
+ser.write(b'\x03\x03')  # Ctrl-C twice: interrupt
 time.sleep(0.2)
-ser.write(b'\x04')       # Ctrl-D: soft reboot
+ser.write(b'\x04')  # Ctrl-D: soft reboot
 time.sleep(1.5)
 ser.reset_input_buffer()
 

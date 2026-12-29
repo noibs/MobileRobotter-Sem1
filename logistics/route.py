@@ -27,7 +27,8 @@ def build_route(start, dropoffs, destination=None):
     for next_stop in order:
         path = get_shortest_path(current, next_stop)
 
-        full_route.extend(path[1:])  # skip the first node to avoid duplicates
+        # Skip the first node, as it is already in the route
+        full_route.extend(path[1:])
         current = next_stop
 
     return full_route

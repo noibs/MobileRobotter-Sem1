@@ -1,7 +1,12 @@
 import time, sys
 from machine import ADC, Pin
 
-from robot_config_racer import robot
+sys.path.insert(0, "src")
+
+from legacy.differential_drive import DifferentialDrive
+from robot_config_logistic import WHEEL_DIAMETER_CM, WHEELBASE_CM, left, right
+
+robot = DifferentialDrive(left, right, wheel_diameter_cm=WHEEL_DIAMETER_CM, wheelbase_cm=WHEELBASE_CM)
 
 adc = ADC(28)
 
@@ -11,17 +16,13 @@ led.on()
 
 TURN_AT = 2500  # ms before the turn starts
 TOTAL_DEG = 180
-STEP_DEG = 1  # take a reading every 5 degrees
+STEP_DEG = 1
 
 sys.stdin.readline()  # wait for "start" from the PC
 start = time.ticks_ms()
 
-# Wait until it's time to turn (nothing is logged here)
 while time.ticks_diff(time.ticks_ms(), start) < TURN_AT:
     time.sleep_ms(10)
-
-# Turn in small chunks, logging after each one
-#
 
 angle = 0
 while angle < TOTAL_DEG:
@@ -41,7 +42,6 @@ while angle > 0:
     robot.turn_in_place(STEP_DEG, "right", speed_cm_s=13.7, start_speed_cm_s=13.7)
     angle -= STEP_DEG
 
-# Final reading at the end of the turn
 t = time.ticks_diff(time.ticks_ms(), start)
 print(f"{t},{angle},{adc.read_u16()},{adc.read_u16() < 15_000}")
 print("done")
