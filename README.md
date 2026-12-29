@@ -50,7 +50,7 @@ file.
 | [`src/line_sensor.py`](src/line_sensor.py) | Reads and calibrates the eight sensors |
 | [`src/robot.py`](src/robot.py) | Line following and turning |
 | [`src/collector.py`](src/collector.py) | Electromagnet and servos |
-| [`src/racer_main.py`](src/racer_main.py) | The race program |
+| [`racer_main.py`](racer_main.py) | The race program |
 | [`Tests/`](Tests) | Small programs to test one part at a time |
 
 The route planning for the logistics robot is on the
