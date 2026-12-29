@@ -4,6 +4,8 @@ Two robots, one Raspberry Pi Pico each. One drives fast, the other one delivers 
 them for our semester project in Robotics at the University of Southern Denmark (SDU), and
 **won the class competition** on 17 December 2026 with 20 out of 27 points 🏆
 
+![Our two robots: the racer, which looks like a race car, and the logistics robot, wrapped as a Christmas present with a Santa beard and hat](docs/images/robots.jpg)
+
 | The racer | The logistics robot |
 | :---: | :---: |
 | ![CAD model of the racer, which looks like a race car](docs/images/racer.png) | [![The logistics robot wrapped as a Christmas present, at a package dispenser](docs/images/logistics.png)](https://youtu.be/-EaR4R5J6GY) |
