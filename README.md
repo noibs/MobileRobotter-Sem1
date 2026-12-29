@@ -51,8 +51,10 @@ file.
 | [`src/robot.py`](src/robot.py) | Line following and turning |
 | [`src/collector.py`](src/collector.py) | Electromagnet and servos |
 | [`racer_main.py`](racer_main.py) | The race program |
+| [`logistic_main.py`](logistic_main.py) | The logistics program |
+| [`logistics/`](logistics) | The track as a graph, route planning and turn directions |
+| [`calibrate.py`](calibrate.py) | Calibrates the sensors, run it before the first drive |
 | [`Tests/`](Tests) | Small programs to test one part at a time |
 
-The route planning for the logistics robot is on the
-[`Package-delivery-path`](https://github.com/noibs/MobileRobotter-Sem1/tree/Package-delivery-path)
-branch.
+To run a robot, rename `racer_main.py` or `logistic_main.py` to `main.py` and upload the whole project
+to the Pico. `calibrate.py` has one import line for each robot, so pick the right one first.
