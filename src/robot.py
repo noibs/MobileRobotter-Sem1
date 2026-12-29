@@ -1,4 +1,4 @@
-from src.differential_drive import DifferentialDrive
+from differential_drive import DifferentialDrive
 
 TURN_SPEED_CM_S = 20
 # sensor_turn(): a new line counts when it is this far out

@@ -1,0 +1,56 @@
+# Mobile robots, 1st semester project
+
+Two robots, one Raspberry Pi Pico each. One drives fast, the other one delivers packages. We built
+them for our semester project in Robotics at the University of Southern Denmark (SDU), and
+**won the class competition** on 17 December 2026 with 20 out of 27 points 🏆
+
+| The racer | The logistics robot |
+| :---: | :---: |
+| ![CAD model of the racer, which looks like a race car](docs/images/racer.png) | [![The logistics robot wrapped as a Christmas present, at a package dispenser](docs/images/logistics.png)](https://youtu.be/-EaR4R5J6GY) |
+| 21 laps in 5 minutes, fastest lap 12.7 s | 10 out of 10 packages delivered ([video](https://youtu.be/-EaR4R5J6GY)) |
+
+## The racer
+
+Follows a black line as fast as it can. We designed it from scratch with big 130 mm wheels, a short
+wheelbase and a low centre of mass. It also has a rear spoiler, and the on/off switch looks like an
+exhaust.
+
+Eight IR sensors find the line and a PD controller steers after it. The track is split into five
+parts with their own speed, so it can do 150 cm/s on the long straight and still make it through the
+turns.
+
+## The logistics robot
+
+Picks up packages with a homemade electromagnet, stores five at a time and drops them off at the
+right spots. The track is stored as a graph. Dijkstra's algorithm finds the shortest path, and the
+robot always goes to the nearest drop-off next.
+
+It was almost Christmas, so we wrapped it as a present and gave it a Santa beard and a hat.
+
+## How it works
+
+![System diagram: battery, PanzaBoard with the Pico, motors, sensors and collector](docs/images/system-diagram.png)
+
+Stepper motors lose steps if the timing is off, and MicroPython likes to take small breaks to clean
+up its memory. So we use both cores on the Pico: one only steps the motors, and the other reads the
+sensors and does the math.
+
+![The work split between the two cores](docs/images/two-cores.png)
+
+## The code
+
+Everything is written in MicroPython. The robots share the same code, and each has its own config
+file.
+
+| File | What it does |
+| --- | --- |
+| [`src/differential_drive.py`](src/differential_drive.py) | Two-core motor control, speed ramps |
+| [`src/line_sensor.py`](src/line_sensor.py) | Reads and calibrates the eight sensors |
+| [`src/robot.py`](src/robot.py) | Line following and turning |
+| [`src/collector.py`](src/collector.py) | Electromagnet and servos |
+| [`src/racer_main.py`](src/racer_main.py) | The race program |
+| [`Tests/`](Tests) | Small programs to test one part at a time |
+
+The route planning for the logistics robot is on the
+[`Package-delivery-path`](https://github.com/noibs/MobileRobotter-Sem1/tree/Package-delivery-path)
+branch.

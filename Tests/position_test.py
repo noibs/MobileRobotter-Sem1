@@ -1,6 +1,6 @@
 from time import sleep_ms
 
-from racer.robot_config_racer import sensor
+from robot_config_racer import sensor
 
 
 while True:

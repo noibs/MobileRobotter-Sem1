@@ -1,4 +1,4 @@
-from racer.robot_config_racer import robot
+from robot_config_racer import robot
 
 robot.follow_line(80, 500)
 print("Jitter (latest step):", robot.max_late_us, "us")

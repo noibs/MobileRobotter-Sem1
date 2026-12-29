@@ -1,5 +1,5 @@
 from time import sleep
-from robot.robot_config_racer import robot
+from robot_config_racer import robot
 
 
 ACC = 150  # cm/s^2, base speed up/down
