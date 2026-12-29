@@ -1,11 +1,7 @@
-from src.line_sensor import LineSensor
-from src.robot import Robot
-from src.stepper_motor import StepperMotor
-import machine, time
-# Core voltage 1.10 -> 1.15 V, required for 200 MHz
-machine.mem32[0x40064000] = (machine.mem32[0x40064000] & ~0xF0) | (0b1100 << 4)
-time.sleep_ms(10)
-machine.freq(200_000_000)
+
+from line_sensor import LineSensor
+from robot import Robot
+from stepper_motor import StepperMotor
 
 # Size
 WHEEL_DIAMETER_CM = 12.7
@@ -20,7 +16,7 @@ MAX_WHEEL_SPEED_CM_S = 150
 
 # Motor current (PWM, 0-1)
 MIN_PWM_PCT = 0.2
-MAX_PWM_PCT = 0.7
+MAX_PWM_PCT = 0.4
 # A wheel reaches MAX_PWM_PCT at this speed
 FULL_PWM_SPEED_CM_S = 60
 

@@ -1,7 +1,7 @@
-from src.collector import Collector
-from src.line_sensor import LineSensor
-from src.robot import Robot
-from src.stepper_motor import StepperMotor
+from collector import Collector
+from line_sensor import LineSensor
+from robot import Robot
+from stepper_motor import StepperMotor
 
 # Size
 WHEEL_DIAMETER_CM = 8.7
