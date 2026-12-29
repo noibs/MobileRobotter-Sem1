@@ -1,9 +1,9 @@
 import time
 from machine import ADC, I2C, Pin
-import ssd1306 # we install this on the pico
+import ssd1306  # installed on the Pico
 
-from differential_drive import DifferentialDrive
-from stepper_motor import StepperMotor
+from legacy.differential_drive import DifferentialDrive
+from src.stepper_motor import StepperMotor
 
 test_pwm = 0.2
 
@@ -18,10 +18,9 @@ adc2= ADC(27)
 emergency = Pin(22, Pin.IN, Pin.PULL_UP)
 ESTOP_PRESSED = 0
 
-# Gets center values of joystick on boot up, don't touch it while enabling
+# Center of the joystick, don't touch it during boot
 CENTER = sum(adc1.read_u16() for _ in range(20)) // 20
 
-# Instantiate the i2c port that controls the oled
 i2c = I2C(0, sda=Pin(8), scl=Pin(9), freq=400_000)
 
 addr = i2c.scan()[0]
@@ -47,13 +46,12 @@ def turn_right():
 def turn_left():
     return adc2.read_u16() < 20_000 and 10_000 < adc1.read_u16() < 65535
 
-# Evaluate percentage of stick position.
 def stick_percent(adc, center=CENTER):
     if adc >= center:
         p = (adc - center) / (65535 - center)
     else:
         p = (center - adc) / center
-    return max(0.0, min(1.0, p))   # clamp, just in case
+    return max(0.0, min(1.0, p))
 
 def update_display(speed, adc):
     pct = 0 if speed == 0 else stick_percent(adc)
@@ -68,7 +66,7 @@ estopped = False
 def emergency_stop():
     global estopped
     if not estopped and emergency.value() == ESTOP_PRESSED:
-        # Noise filter: must read pressed for ~0.5 ms so interference spike can't trigger it like before
+        # Must read pressed for ~0.5 ms, so noise can't trigger it
         for _ in range(5):
             time.sleep_us(100)
             if emergency.value() != ESTOP_PRESSED:
@@ -77,11 +75,11 @@ def emergency_stop():
     return estopped
 
 def unless_estopped(condition):
-    # Wraps a stick condition so drive_while also stop when the e-stop is pressed
+    # Also stops the move when the e-stop is pressed
     return lambda: not emergency_stop() and condition()
 
 while True:
-    # checked first, so it wins over any other input
+    # Checked first, so it wins over any other input
     if emergency_stop():
         robot.stop()
         oled.fill(0)

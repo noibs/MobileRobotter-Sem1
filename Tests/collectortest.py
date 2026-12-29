@@ -1,4 +1,4 @@
-from robot_config_logistic import collector
+from logistic.robot_config_logistic import collector
 
 NUM_PACKAGES = 5
 
